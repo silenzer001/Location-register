@@ -2,194 +2,71 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MapApp - Local Share</title>
-
     <!-- Leaflet Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f9;
-            color: #222222; /* High contrast default text color */
-        }
-        #map {
-            height: 45vh;
-            width: 100%;
-        }
-        .controls {
-            padding: 15px;
-            background: #ffffff;
-            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
-            display: flex;
-            gap: 10px;
-        }
-        button {
-            flex: 1;
-            padding: 12px;
-            background-color: #0070f3;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        button.secondary {
-            background-color: #4e4e4e;
-        }
-        .list-container {
-            padding: 15px;
-            background: #ffffff;
-        }
-        h2 {
-            margin-top: 0;
-            color: #222222;
-        }
-        .place-item {
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            color: #222222; /* Forced high-contrast visibility styling */
-        }
-        .place-item a {
-            color: #0070f3;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 5px;
-        }
-    </style>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <!-- 1. The Interactive Map Component -->
+    <!-- Top 45% of Screen: Interactive Map -->
     <div id="map"></div>
 
-    <!-- 2. Action Controls for File Swapping -->
-    <div class="controls">
-        <button onclick="exportData()">📤 Export Data</button>
-        <button class="secondary" onclick="document.getElementById('importFile').click()">📥 Import Data</button>
-        <input type="file" id="importFile" style="display: none;" onchange="importData(event)" accept=".json">
-    </div>
+    <!-- Bottom 55% of Screen: Scrollable Panel -->
+    <div class="bottom-panel">
 
-    <!-- 3. The Registered Locations List -->
-    <div class="list-container">
-        <h2>Registered Places</h2>
-        <div id="placesList"></div>
+        <!-- Bulk Actions -->
+        <div class="controls">
+            <button onclick="exportData()">📤 Export File</button>
+            <button class="secondary" onclick="document.getElementById('importFile').click()">📥 Import File</button>
+            <input type="file" id="importFile" style="display: none;" onchange="importData(event)" accept=".json,.csv">
+        </div>
+
+        <!-- Collapsible Manual Entry Form -->
+        <div class="form-wrapper">
+            <button id="btnToggleForm" class="btn-toggle" onclick="toggleForm()">➕ Open Add Location Form</button>
+
+            <div class="form-container" id="formContainer" style="display: none;">
+                <h3 id="formTitle">📝 Add Location Form</h3>
+                <div class="form-grid">
+                    <div class="form-group-full">
+                        <input type="text" id="manualTitle" placeholder="Location Name (e.g. Grandma's House)">
+                    </div>
+                    <div>
+                        <input type="number" step="any" id="manualLat" placeholder="Latitude (Click map)">
+                    </div>
+                    <div>
+                        <input type="number" step="any" id="manualLng" placeholder="Longitude (Click map)">
+                    </div>
+                    <!-- 🏷️ Manual Custom Category Input with Auto-Suggestions -->
+                    <div class="form-group-full">
+                        <input type="text" id="manualCategory" list="categorySuggestions" placeholder="Category (e.g. Medical Facility, Inspection Site)">
+                        <datalist id="categorySuggestions"></datalist>
+                    </div>
+                    <div class="form-group-full">
+                        <textarea id="manualDesc" placeholder="Description or notes... (Optional)"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button id="btnSubmit" class="btn-save" onclick="savePlace()">💾 Save Location</button>
+                    <button id="btnCancel" class="btn-cancel" onclick="clearForm()" style="display: none;">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scrollable Places List -->
+        <div class="list-container">
+            <h2>Registered Places</h2>
+            <div id="placesList"></div>
+        </div>
+
     </div>
 
     <!-- Leaflet Map JavaScript -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <script>
-        // Initialize the Map centered on a default coordinate (e.g., Bangkok, Thailand)
-        const map = L.map('map').setView([13.7563, 100.5018], 13);
-
-        // Load free OpenStreetMap map tiles
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
-
-        // Core memory array to store places
-        let places = JSON.parse(localStorage.getItem('map_places')) || [];
-        let markers = [];
-
-        // Redraws the map pins and the high-contrast text list
-        function updateUI() {
-            // Clear old map markers
-            markers.forEach(m => map.removeLayer(m));
-            markers = [];
-
-            const listElement = document.getElementById('placesList');
-            listElement.innerHTML = '';
-
-            places.forEach(place => {
-                // Drop a pin on the map
-                const marker = L.marker([place.lat, place.lng]).addTo(map)
-                    .bindPopup(`<b>${place.title}</b>`);
-                markers.push(marker);
-
-                // Build Google Maps deep link structure
-                const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
-
-                // Append item to the scannable list block
-                const item = document.createElement('div');
-                item.className = 'place-item';
-                item.innerHTML = `
-                    <strong>📍 ${place.title}</strong><br>
-                    <small>Lat: ${place.lat.toFixed(4)}, Lng: ${place.lng.toFixed(4)}</small><br>
-                    <a href="${googleMapsUrl}" target="_blank">View on Google Maps ↗</a>
-                `;
-                listElement.appendChild(item);
-            });
-
-            // Persist the current data inside the browser storage
-            localStorage.setItem('map_places', JSON.stringify(places));
-        }
-
-        // Listen for user clicks on the map to add a new location
-        map.on('click', function(e) {
-            const title = prompt("Enter a name for this location:");
-            if (!title) return;
-
-            const newPlace = {
-                id: Date.now().toString(), // Unique fingerprint for smart merging
-                title: title,
-                lat: e.latlng.lat,
-                lng: e.latlng.lng
-            };
-
-            places.push(newPlace);
-            updateUI();
-        });
-
-        // 📤 Turn the local database into a shareable text file
-        function exportData() {
-            if (places.length === 0) {
-                alert("No locations to export yet!");
-                return;
-            }
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(places));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", "map_locations.json");
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        }
-
-        // 📥 Read your friend's exported file and execute a smart merge
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const importedPlaces = JSON.parse(e.target.result);
-
-                    // Smart merge logic: Only add keys that don't already exist on this phone
-                    let addedCount = 0;
-                    importedPlaces.forEach(imp => {
-                        if (!places.some(p => p.id === imp.id)) {
-                            places.push(imp);
-                            addedCount++;
-                        }
-                    });
-
-                    alert(`Successfully imported ${addedCount} new locations!`);
-                    updateUI();
-                } catch (err) {
-                    alert("Error reading file. Make sure it's a valid map_locations.json file.");
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        // Run the rendering pipeline on initial startup
-        updateUI();
-    </script>
+    <!-- Custom Logic Sheet -->
+    <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,194 @@
+/* 1. Allow the main page to scroll naturally */
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f4f4f9;
+    /* REMOVED: height: 100%, display: flex, and overflow: hidden */
+}
+
+/* 🗺️ 2. Map takes up 70% of the initial screen height */
+#map {
+    height: 70vh;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* 📱 3. Bottom panel now expands naturally with content */
+.bottom-panel {
+    background: #f4f4f9;
+    box-sizing: border-box;
+    padding-bottom: 50px; /* Adds extra padding at the absolute bottom for comfortable scrolling */
+    /* REMOVED: height: 30vh and overflow-y: auto */
+}
+
+/* 🏷️ Style the category select box */
+select {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #222222;
+    background-color: white;
+}
+
+/* Styling for dynamically typed category badges */
+.category-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px; /* Crisp, clinical borders instead of round pills */
+    background-color: #e0f2fe; /* Soft medical blue */
+    color: #0369a1; /* Deep slate blue */
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.controls {
+    padding: 12px 15px;
+    background: #ffffff;
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+button {
+    flex: 1;
+    padding: 12px;
+    background-color: #0070f3;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button.secondary {
+    background-color: #4e4e4e;
+}
+
+/* 📝 Collapsible Form Layout */
+.form-wrapper {
+    margin: 10px 15px 5px 15px;
+}
+
+.btn-toggle {
+    background-color: #4f46e5;
+    width: 100%;
+}
+
+.form-container {
+    background: #ffffff;
+    padding: 15px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.form-container h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #222222;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.form-group-full {
+    grid-column: span 2;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #222222;
+}
+
+textarea {
+    resize: none;
+    height: 50px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-save {
+    background-color: #00cc66;
+}
+
+.btn-cancel {
+    background-color: #888888;
+}
+
+/* 📍 Location List Container */
+.list-container {
+    padding: 10px 15px 30px 15px;
+    background: #ffffff;
+    margin-top: 10px;
+    flex-grow: 1;
+}
+
+.list-container h2 {
+    margin-top: 0;
+    color: #222222;
+}
+
+.place-item {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    color: #222222;
+    cursor: pointer;
+}
+
+.place-item:active {
+    background-color: #f0f7ff;
+}
+
+.item-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 15px;
+    font-size: 13px;
+}
+
+.place-item a {
+    color: #0070f3;
+    text-decoration: none;
+}
+
+.action-edit {
+    color: #e67e22 !important;
+    font-weight: bold;
+}
+
+.action-delete {
+    color: #e74c3c !important;
+    font-weight: bold;
+}
+
+.description-text {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #555555;
+    background: #f9f9f9;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border-left: 3px solid #0070f3;
+}
