@@ -19,20 +19,22 @@
 
         <!-- Bulk Actions -->
         <div class="controls">
-            <button onclick="exportData()">📤 Export File</button>
-            <button class="secondary" onclick="document.getElementById('importFile').click()">📥 Import File</button>
+            <!-- 📍 หมุดตำแหน่งปัจจุบัน (New GPS Button) -->
+            <button onclick="locateUser()" class="btn-geo" style="flex: 2; background-color: #059669;">📍 ตำแหน่งปัจจุบันของฉัน</button>
+            <button onclick="exportData()">📤 ส่งออกข้อมูลสถานที่</button>
+            <button class="secondary" onclick="document.getElementById('importFile').click()">📥 นำเข้าข้อมูลสถานที่</button>
             <input type="file" id="importFile" style="display: none;" onchange="importData(event)" accept=".json,.csv">
         </div>
 
         <!-- Collapsible Manual Entry Form -->
         <div class="form-wrapper">
-            <button id="btnToggleForm" class="btn-toggle" onclick="toggleForm()">➕ Open Add Location Form</button>
+            <button id="btnToggleForm" class="btn-toggle" onclick="toggleForm()">➕ บันทึกข้อมูลสถานที่</button>
 
             <div class="form-container" id="formContainer" style="display: none;">
-                <h3 id="formTitle">📝 Add Location Form</h3>
+                <h3 id="formTitle">📝 ข้อมูลสถานที่</h3>
                 <div class="form-grid">
                     <div class="form-group-full">
-                        <input type="text" id="manualTitle" placeholder="Location Name (e.g. Grandma's House)">
+                        <input type="text" id="manualTitle" placeholder="ชื่อสถานที่">
                     </div>
                     <div>
                         <input type="number" step="any" id="manualLat" placeholder="Latitude (Click map)">
@@ -42,23 +44,23 @@
                     </div>
                     <!-- 🏷️ Manual Custom Category Input with Auto-Suggestions -->
                     <div class="form-group-full">
-                        <input type="text" id="manualCategory" list="categorySuggestions" placeholder="Category (e.g. Medical Facility, Inspection Site)">
+                        <input type="text" id="manualCategory" list="categorySuggestions" placeholder="ประเภท">
                         <datalist id="categorySuggestions"></datalist>
                     </div>
                     <div class="form-group-full">
-                        <textarea id="manualDesc" placeholder="Description or notes... (Optional)"></textarea>
+                        <textarea id="manualDesc" placeholder="ข้อมูลเพิ่มเติม"></textarea>
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button id="btnSubmit" class="btn-save" onclick="savePlace()">💾 Save Location</button>
-                    <button id="btnCancel" class="btn-cancel" onclick="clearForm()" style="display: none;">Cancel</button>
+                    <button id="btnSubmit" class="btn-save" onclick="savePlace()">💾 บันทึกข้อมูล</button>
+                    <button id="btnCancel" class="btn-cancel" onclick="clearForm()" style="display: none;">ยกเลิก</button>
                 </div>
             </div>
         </div>
 
         <!-- Scrollable Places List -->
         <div class="list-container">
-            <h2>Registered Places</h2>
+            <h2>สถานที่ที่บันทึก</h2>
             <div id="placesList"></div>
         </div>
 

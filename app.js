@@ -16,11 +16,11 @@ function toggleForm() {
 
     if (form.style.display === "none") {
         form.style.display = "block";
-        toggleBtn.innerText = "➖ Close Form";
+        toggleBtn.innerText = "➖ ปิด";
         toggleBtn.style.backgroundColor = "#4e4e4e";
     } else {
         form.style.display = "none";
-        toggleBtn.innerText = "➕ Open Add Location Form";
+        toggleBtn.innerText = "➕ บันทึกข้อมูลสถานที่";
         toggleBtn.style.backgroundColor = "#4f46e5";
         clearForm();
     }
@@ -43,7 +43,7 @@ function updateUI() {
 
     places.forEach(place => {
         // 1. Add Category Emoji/Text to map markers
-        const categoryLabel = place.category || 'Unassigned';
+        const categoryLabel = place.category || 'ไม่ได้ระบุหมวดหมู่';
         let popupContent = `<b>${place.title}</b> <span style="font-size:11px; color:#666;">(${categoryLabel})</span>`;
         if (place.description) {
             popupContent += `<br><i style="font-size:12px; color:#555;">${place.description}</i>`;
@@ -69,9 +69,9 @@ function updateUI() {
             <small>Lat: ${place.lat.toFixed(4)}, Lng: ${place.lng.toFixed(4)}</small>
             ${descHTML}
             <div class="item-actions">
-                <a href="${googleMapsUrl}" target="_blank">Open Maps ↗</a>
-                <a href="#" class="action-edit" onclick="startEdit('${place.id}', event)">✏️ Edit</a>
-                <a href="#" class="action-delete" onclick="deletePlace('${place.id}', event)">🗑️ Delete</a>
+                <a href="${googleMapsUrl}" target="_blank">เปิด Google Maps ↗</a>
+                <a href="#" class="action-edit" onclick="startEdit('${place.id}', event)">✏️ แก้ไข</a>
+                <a href="#" class="action-delete" onclick="deletePlace('${place.id}', event)">🗑️ ลบ</a>
             </div>
         `;
 
@@ -116,7 +116,7 @@ function savePlace() {
     const category = categoryInput.value.trim() || 'Unassigned'; // 👈 Cleans up manual typing
 
     if (!title || isNaN(lat) || isNaN(lng)) {
-        alert("Please fill in Name, Latitude, and Longitude.");
+        alert("กรุณากรอกข้อมูลให้ครบถ้วน");
         return;
     }
 
@@ -164,8 +164,8 @@ function startEdit(id, event) {
     document.getElementById('manualDesc').value = place.description || '';
     document.getElementById('manualCategory').value = place.category || '';
 
-    document.getElementById('formTitle').innerText = "✏️ Edit Location Context";
-    document.getElementById('btnSubmit').innerText = "🔄 Update Location";
+    document.getElementById('formTitle').innerText = "✏️ แก้ไขข้อมูล";
+    document.getElementById('btnSubmit').innerText = "🔄 อัปเดตข้อมูล";
     document.getElementById('btnSubmit').style.backgroundColor = "#e67e22";
     document.getElementById('btnCancel').style.display = "inline-block";
 
@@ -177,7 +177,7 @@ function deletePlace(id, event) {
     const place = places.find(p => p.id === id);
     if (!place) return;
 
-    if (confirm(`Are you sure you want to delete "${place.title}"?`)) {
+    if (confirm(`ต้องการลบข้อมูลสถานที่ "${place.title}" ใช่หรือไม่ ?`)) {
         places = places.filter(p => p.id !== id);
         if (editingId === id) clearForm();
         updateUI();
@@ -192,8 +192,8 @@ function clearForm() {
     document.getElementById('manualDesc').value = '';
     document.getElementById('manualCategory').value = '';
 
-    document.getElementById('formTitle').innerText = "📝 Add Location Form";
-    document.getElementById('btnSubmit').innerText = "💾 Save Location";
+    document.getElementById('formTitle').innerText = "📝 ข้อมูลสถานที่";
+    document.getElementById('btnSubmit').innerText = "💾 บันทึกข้อมูล";
     document.getElementById('btnSubmit').style.backgroundColor = "#00cc66";
     document.getElementById('btnCancel').style.display = "none";
 }
@@ -234,10 +234,10 @@ function importData(event) {
                 }
             });
 
-            alert(`Successfully imported ${addedCount} new locations!`);
+            alert(`นำเข้าข้อมูลสถานที่ ${addedCount} เรียบร้อย!`);
             updateUI();
         } catch (err) {
-            alert("Error reading file. Make sure columns are: id, title, lat, lng, description");
+            alert("ไฟล์ไม่ถูกต้อง กรุณาตรวจสอบหัวข้อคอลัมน์: id, title, lat, lng, description");
             console.error(err);
         }
         event.target.value = '';
@@ -286,7 +286,7 @@ function parseCSV(csvText) {
 
 function exportData() {
     if (places.length === 0) {
-        alert("No locations to export yet!");
+        alert("ยังไม่มีข้อมูลสถานที่!");
         return;
     }
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(places));
@@ -296,6 +296,50 @@ function exportData() {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+}
+
+// 📍 ฟังก์ชันค้นหาตำแหน่งปัจจุบันด้วยระบบ GPS ของตัวเครื่อง
+function locateUser() {
+    if (!navigator.geolocation) {
+        alert("เบราว์เซอร์ของคุณไม่รองรับการระบุตำแหน่ง GPS");
+        return;
+    }
+
+    // เรียกเปิดสิทธิ์และดึงค่าพิกัดความแม่นยำสูง
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            // 1. เลื่อนแผนที่ไปยังตำแหน่งปัจจุบันและซูมเข้าไปใกล้ขีดสุด (ระดับ 17)
+            map.setView([lat, lng], 17, { animate: true });
+
+            // 2. แสดงป๊อปอัปชั่วคราวบอกตำแหน่งปัจจุบันของคุณ
+            L.popup()
+                .setLatLng([lat, lng])
+                .setContent("<b>📍 คุณอยู่ที่นี่ในปัจจุบัน</b>")
+                .openOn(map);
+
+            // 3. เปิดฟอร์มกรอกข้อมูลอัตโนมัติ (หากฟอร์มปิดอยู่)
+            const form = document.getElementById('formContainer');
+            if (form.style.display === "none") {
+                toggleForm();
+            }
+
+            // 4. กรอกค่าละติจูด/ลองจิจูดลงในช่องข้อความให้โดยอัตโนมัติ
+            document.getElementById('manualLat').value = lat;
+            document.getElementById('manualLng').value = lng;
+            document.getElementById('manualTitle').focus();
+        },
+        function(error) {
+            // กรณีผู้ใช้กดปฏิเสธสิทธิ์ หรือสัญญาณ GPS ขัดข้อง
+            alert("ไม่สามารถเข้าถึงตำแหน่งของคุณได้ กรุณาเปิดสิทธิ์การเข้าถึง GPS ในการตั้งค่าเบราว์เซอร์");
+        },
+        {
+            enableHighAccuracy: true, // บังคับใช้ฮาร์ดแวร์ GPS แทนเสาสัญญาณอินเทอร์เน็ตเพื่อความแม่นยำ
+            timeout: 10000            // จำกัดเวลาค้นหา 10 วินาที
+        }
+    );
 }
 
 updateUI();

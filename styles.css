@@ -55,6 +55,7 @@ select {
     background: #ffffff;
     display: flex;
     gap: 10px;
+    flex-wrap: wrap; /* 👈 Allows buttons to stack neatly on narrow screens */
     border-bottom: 1px solid #e0e0e0;
 }
 
